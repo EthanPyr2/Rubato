@@ -1,0 +1,58 @@
+# Lance tout le projet : podman compose up -d --build
+# Front : http://localhost:8083   API : http://localhost:8082
+# pgAdmin : http://localhost:5051   Postgres : localhost:5436
+name: rubato
+
+services:
+  db:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_DB: rubato
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d rubato"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgadmin:
+    image: docker.io/dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    ports:
+      - "5051:80"
+    depends_on:
+      - db
+
+  api:
+    build: ./Rubato-back/rubato
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/rubato
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8082:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  front:
+    build: ./Rubato
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+    ports:
+      - "8083:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  pgadmin-data:
