@@ -2,6 +2,7 @@ package com.ethan.rubato.session.entity;
 
 import com.ethan.rubato.repertoire.entity.AppUser;
 import com.ethan.rubato.repertoire.entity.Piece;
+import com.ethan.rubato.repertoire.entity.Section;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

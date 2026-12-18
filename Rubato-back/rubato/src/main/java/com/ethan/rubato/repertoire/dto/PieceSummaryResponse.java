@@ -1,7 +1,5 @@
 package com.ethan.rubato.repertoire.dto;
 
-import com.ethan.rubato.repertoire.entity.SectionStatus;
-
 import java.time.LocalDate;
 
 public record PieceSummaryResponse(
@@ -15,6 +13,6 @@ public record PieceSummaryResponse(
         Short difficulty,
         LocalDate goalDate,
         boolean archived,
-        SectionStatus status
+        String status
 ) {
 }

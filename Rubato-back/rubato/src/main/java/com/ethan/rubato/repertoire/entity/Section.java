@@ -1,6 +1,5 @@
-package com.ethan.rubato.session.entity;
+package com.ethan.rubato.repertoire.entity;
 
-import com.ethan.rubato.repertoire.entity.Piece;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

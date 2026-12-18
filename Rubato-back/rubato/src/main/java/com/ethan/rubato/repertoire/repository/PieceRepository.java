@@ -10,8 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface PieceRepository extends JpaRepository<Piece, Long> {
-    List<Piece> findAllByUserEmailOrderByNameAsc(String email);
+    List<Piece> findAllByUserEmailOrderByTitleAsc(String email);
     Optional<Piece> findByIdAndUserEmail(Long id, String email);
-    boolean existsByUserEmailAndNameIgnoreCase(String email, String name);
-    boolean existsByUserEmailAndNameIgnoreCaseAndIdNot(String email, String name, Long id);
+    boolean existsByUserEmailAndTitleIgnoreCase(String email, String name);
+    boolean existsByUserEmailAndTitleIgnoreCaseAndIdNot(String email, String name, Long id);
 }
