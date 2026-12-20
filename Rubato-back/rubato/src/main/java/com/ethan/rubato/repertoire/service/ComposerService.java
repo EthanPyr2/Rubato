@@ -5,6 +5,7 @@ import com.ethan.rubato.repertoire.dto.ComposerRequest;
 import com.ethan.rubato.repertoire.dto.ComposerResponse;
 import com.ethan.rubato.repertoire.entity.AppUser;
 import com.ethan.rubato.repertoire.entity.Composer;
+import com.ethan.rubato.repertoire.mapper.ComposerMapper;
 import com.ethan.rubato.repertoire.repository.ComposerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,16 +19,16 @@ import java.util.List;
 public class ComposerService {
     private final ComposerRepository composerRepository;
     private final AppUserRepository userRepository;
+    private final ComposerMapper composerMapper;
 
     public List<ComposerResponse> findAll(String email) {
         return composerRepository.findAllByUserEmailOrderByNameAsc(email)
                 .stream()
-                .map(this::toResponse)
+                .map(composerMapper::composerToResponse)
                 .toList();
     }
 
     public ComposerResponse create(String email, ComposerRequest request) {
-        // BONUS : si existsByUserEmailAndName(...) → 409 CONFLICT (comme dans register)
         AppUser user = userRepository.findByEmail(email).orElseThrow();
         String name = request.name().trim();
         if(composerRepository.existsByUserEmailAndNameIgnoreCase(email, name)){
@@ -40,12 +41,12 @@ public class ComposerService {
         composer.setName(name);
         composer.setPeriod(request.period());
 
-        return toResponse(composerRepository.save(composer));
+        return composerMapper.composerToResponse(composerRepository.save(composer));
     }
 
     public ComposerResponse findById(String email, Long id) {
        Composer ownedComposer = getOwnedComposer(email, id);
-       return toResponse(ownedComposer);
+       return composerMapper.composerToResponse(ownedComposer);
     }
 
     public ComposerResponse update(String email, Long id, ComposerRequest request) {
@@ -57,7 +58,7 @@ public class ComposerService {
         ownedComposer.setName(name);
         ownedComposer.setPeriod(request.period());
         Composer updatedComposer = composerRepository.save(ownedComposer);
-        return toResponse(updatedComposer);
+        return composerMapper.composerToResponse(updatedComposer);
     }
 
     public void delete(String email, Long id) {
@@ -69,7 +70,4 @@ public class ComposerService {
         return composerRepository.findByIdAndUserEmail(id,email).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compositeur introuvable"));
     }
 
-    private ComposerResponse toResponse(Composer composer) {
-        return new ComposerResponse(composer.getId(), composer.getName(), composer.getPeriod());
-    }
 }
