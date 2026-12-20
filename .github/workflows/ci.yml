@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: rubato
+          POSTGRES_USER: rubato
+          POSTGRES_PASSWORD: rubato
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rubato -d rubato"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/rubato
+      SPRING_DATASOURCE_USERNAME: rubato
+      SPRING_DATASOURCE_PASSWORD: rubato
+      JWT_SECRET: Y2ktb25seS1kdW1teS1zZWNyZXQtbm90LXVzZWQtYW55d2hlcmUtZWxzZQ==
+    defaults:
+      run:
+        working-directory: Rubato-back/rubato
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: ./mvnw -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Rubato
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Rubato/package-lock.json
+      - run: npm ci
+      - run: npm run build
