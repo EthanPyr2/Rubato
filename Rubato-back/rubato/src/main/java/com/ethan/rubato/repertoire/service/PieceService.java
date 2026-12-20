@@ -63,7 +63,7 @@ public class PieceService {
         Instrument instrument = instrumentRepository.findById(request.instrumentId())
                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Instrument introuvable"));
         String title = request.title().trim();
-        String catalogueRef = request.catalogueRef() != null ? request.catalogueRef().trim() : null;
+        String catalogueRef = request.catalogueRef() != null && !request.catalogueRef().isBlank() ? request.catalogueRef().trim() : null;
 
         Piece piece = new Piece();
         piece.setUser(user);
