@@ -10,6 +10,7 @@ import com.ethan.rubato.repertoire.repository.ComposerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -21,13 +22,14 @@ public class ComposerService {
     private final AppUserRepository userRepository;
     private final ComposerMapper composerMapper;
 
+    @Transactional(readOnly = true)
     public List<ComposerResponse> findAll(String email) {
         return composerRepository.findAllByUserEmailOrderByNameAsc(email)
                 .stream()
                 .map(composerMapper::composerToResponse)
                 .toList();
     }
-
+    @Transactional
     public ComposerResponse create(String email, ComposerRequest request) {
         AppUser user = userRepository.findByEmail(email).orElseThrow();
         String name = request.name().trim();
@@ -43,12 +45,12 @@ public class ComposerService {
 
         return composerMapper.composerToResponse(composerRepository.save(composer));
     }
-
+    @Transactional(readOnly = true)
     public ComposerResponse findById(String email, Long id) {
        Composer ownedComposer = getOwnedComposer(email, id);
        return composerMapper.composerToResponse(ownedComposer);
     }
-
+    @Transactional
     public ComposerResponse update(String email, Long id, ComposerRequest request) {
         Composer ownedComposer = getOwnedComposer(email, id);
         String name = request.name().trim();
@@ -60,7 +62,7 @@ public class ComposerService {
         Composer updatedComposer = composerRepository.save(ownedComposer);
         return composerMapper.composerToResponse(updatedComposer);
     }
-
+    @Transactional
     public void delete(String email, Long id) {
         Composer ownedComposer = getOwnedComposer(email, id);
         composerRepository.delete(ownedComposer);
