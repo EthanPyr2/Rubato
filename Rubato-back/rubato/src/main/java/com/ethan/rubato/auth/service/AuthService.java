@@ -1,5 +1,6 @@
 package com.ethan.rubato.auth.service;
 
+import com.ethan.rubato.common.exception.BusinessRuleException;
 import com.ethan.rubato.auth.dto.AuthResponse;
 import com.ethan.rubato.auth.dto.LoginRequest;
 import com.ethan.rubato.auth.dto.RegisterRequest;
@@ -28,7 +29,7 @@ public class AuthService {
         String email = request.email().trim().toLowerCase();
 
         if(repository.existsByEmail(email)){
-          throw new ResponseStatusException(HttpStatus.CONFLICT, "Email déjà utilisé");
+          throw new BusinessRuleException("Email déjà utilisé");
         }
         AppUser appUser = new AppUser();
         appUser.setEmail(email);

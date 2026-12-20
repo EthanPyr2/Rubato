@@ -1,5 +1,7 @@
 package com.ethan.rubato.repertoire.service;
 
+import com.ethan.rubato.common.exception.BusinessRuleException;
+import com.ethan.rubato.common.exception.ResourceNotFoundException;
 import com.ethan.rubato.auth.repository.AppUserRepository;
 import com.ethan.rubato.repertoire.dto.ComposerRequest;
 import com.ethan.rubato.repertoire.dto.ComposerResponse;
@@ -8,10 +10,8 @@ import com.ethan.rubato.repertoire.entity.Composer;
 import com.ethan.rubato.repertoire.mapper.ComposerMapper;
 import com.ethan.rubato.repertoire.repository.ComposerRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class ComposerService {
         AppUser user = userRepository.findByEmail(email).orElseThrow();
         String name = request.name().trim();
         if(composerRepository.existsByUserEmailAndNameIgnoreCase(email, name)){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le compositeur existe déjà");
+            throw new BusinessRuleException("Le compositeur existe déjà");
         }
 
 
@@ -55,7 +55,7 @@ public class ComposerService {
         Composer ownedComposer = getOwnedComposer(email, id);
         String name = request.name().trim();
         if(composerRepository.existsByUserEmailAndNameIgnoreCaseAndIdNot(email, name, id)){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le compositeur existe déjà");
+            throw new BusinessRuleException("Le compositeur existe déjà");
         }
         ownedComposer.setName(name);
         ownedComposer.setPeriod(request.period());
@@ -69,7 +69,7 @@ public class ComposerService {
     }
 
     private Composer getOwnedComposer(String email, Long id) {
-        return composerRepository.findByIdAndUserEmail(id,email).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compositeur introuvable"));
+        return composerRepository.findByIdAndUserEmail(id,email).orElseThrow(() -> new ResourceNotFoundException("Compositeur introuvable"));
     }
 
 }
