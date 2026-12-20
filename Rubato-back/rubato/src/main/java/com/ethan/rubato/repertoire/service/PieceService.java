@@ -41,7 +41,7 @@ public class PieceService {
         }
     }
     @Transactional(readOnly = true)
-    public List<PieceSummaryResponse> getPiecesSummary(String email) {
+    public List<PieceSummaryResponse> findAll(String email) {
         List<Piece> userPiece = pieceRepository.findAllByUserEmailOrderByTitleAsc(email);
         List<Long> piecesIds = userPiece.stream().map(Piece::getId).toList();
         List<Section> sections = sectionRepository.findAllByPieceIdIn(piecesIds);
@@ -54,6 +54,14 @@ public class PieceService {
                     ).toList();
         return responses;
 
+    }
+    @Transactional(readOnly = true)
+    public PieceSummaryResponse findById(String email, Long id){
+        Piece userPiece = pieceRepository.findByIdAndUserEmail(id, email)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Pièce introuvable"));
+        List<Section> sections = sectionRepository.findAllByPieceIdIn(List.of(id));
+        String status = statusDef(sections);
+        return pieceMapper.pieceToSummary(userPiece, status);
     }
     @Transactional
     public PieceSummaryResponse create(String email, PieceRequest request) {

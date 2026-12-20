@@ -20,11 +20,17 @@ public class PieceController {
 
     @GetMapping
     public List<PieceSummaryResponse> findAll(@AuthenticationPrincipal UserDetails principal){
-        return pieceService.getPiecesSummary(principal.getUsername());
+        return pieceService.findAll(principal.getUsername());
     }
+    @GetMapping("/{id}")
+    public PieceSummaryResponse findById(@AuthenticationPrincipal UserDetails principal, @PathVariable Long id){
+        return pieceService.findById(principal.getUsername(), id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PieceSummaryResponse create(@AuthenticationPrincipal UserDetails principal, @Valid @RequestBody PieceRequest request){
         return pieceService.create(principal.getUsername(), request);
     }
+
 }
