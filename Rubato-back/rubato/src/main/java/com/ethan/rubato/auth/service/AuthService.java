@@ -1,5 +1,6 @@
 package com.ethan.rubato.auth.service;
 
+import com.ethan.rubato.auth.mapper.UserMapper;
 import com.ethan.rubato.common.exception.BusinessRuleException;
 import com.ethan.rubato.auth.dto.AuthResponse;
 import com.ethan.rubato.auth.dto.LoginRequest;
@@ -24,6 +25,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserMapper userMapper;
 
     public UserResponse register(RegisterRequest request){
         String email = request.email().trim().toLowerCase();
@@ -33,20 +35,12 @@ public class AuthService {
         }
         AppUser appUser = new AppUser();
         appUser.setEmail(email);
-        appUser.setUsername(request.username());
+        appUser.setUsername(request.username().trim());
         appUser.setPasswordHash(passwordEncoder.encode(request.password()));
 
         AppUser saved = repository.save(appUser);
 
-        return new UserResponse(
-                saved.getId(),
-                saved.getEmail(),
-                saved.getUsername(),
-                saved.getTimezone(),
-                saved.getWeeklyGoalMinutes()
-        );
-
-
+        return userMapper.appUserToResponse(saved);
     }
     public AuthResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
@@ -60,13 +54,7 @@ public class AuthService {
         }
         AppUser appUser = repository.findByEmail(email).orElseThrow(()-> new UsernameNotFoundException("Utilisateur introuvable"));
         String token = jwtService.generateToken(appUser.getEmail());
-        UserResponse user = new UserResponse(
-                appUser.getId(),
-                appUser.getEmail(),
-                appUser.getUsername(),
-                appUser.getTimezone(),
-                appUser.getWeeklyGoalMinutes()
-        );
+        UserResponse user = userMapper.appUserToResponse(appUser);
         return new AuthResponse(token, user);
     }
 }
