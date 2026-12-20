@@ -1,5 +1,6 @@
 package com.ethan.rubato.repertoire.service;
 
+import com.ethan.rubato.common.exception.ResourceNotFoundException;
 import com.ethan.rubato.auth.repository.AppUserRepository;
 import com.ethan.rubato.repertoire.dto.PieceRequest;
 import com.ethan.rubato.repertoire.dto.PieceSummaryResponse;
@@ -10,10 +11,8 @@ import com.ethan.rubato.repertoire.repository.InstrumentRepository;
 import com.ethan.rubato.repertoire.repository.PieceRepository;
 import com.ethan.rubato.repertoire.repository.SectionRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 
 import java.util.List;
@@ -58,7 +57,7 @@ public class PieceService {
     @Transactional(readOnly = true)
     public PieceSummaryResponse findById(String email, Long id){
         Piece userPiece = pieceRepository.findByIdAndUserEmail(id, email)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Pièce introuvable"));
+                .orElseThrow(()-> new ResourceNotFoundException("Pièce introuvable"));
         List<Section> sections = sectionRepository.findAllByPieceIdIn(List.of(id));
         String status = statusDef(sections);
         return pieceMapper.pieceToSummary(userPiece, status);
@@ -67,9 +66,9 @@ public class PieceService {
     public PieceSummaryResponse create(String email, PieceRequest request) {
         AppUser user = userRepository.findByEmail(email).orElseThrow();
         Composer composer = composerRepository.findByIdAndUserEmail(request.composerId(), email)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compositeur introuvable"));
+                .orElseThrow(()-> new ResourceNotFoundException("Compositeur introuvable"));
         Instrument instrument = instrumentRepository.findById(request.instrumentId())
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Instrument introuvable"));
+                .orElseThrow(()-> new ResourceNotFoundException("Instrument introuvable"));
         String title = request.title().trim();
         String catalogueRef = request.catalogueRef() != null && !request.catalogueRef().isBlank() ? request.catalogueRef().trim() : null;
 
